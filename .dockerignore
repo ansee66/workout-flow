@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log
+dist
+build
+.git
+.env
+.env.local
+.DS_Store
+coverage
+*.md
+*.log
+.vscode
+.idea
+.prompts

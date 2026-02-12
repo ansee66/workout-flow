@@ -1,0 +1,44 @@
+# Stage 1: Base image with system dependencies
+FROM node:20-alpine AS base
+WORKDIR /app
+RUN apk add --no-cache git libc6-compat
+
+# Stage 2: Install dependencies with cache mount (monorepo-aware)
+FROM base AS deps
+WORKDIR /app
+
+# Copy root package.json and lockfile
+COPY package*.json ./
+
+# Copy all workspace package.json files
+COPY packages/server/package*.json ./packages/server/
+COPY packages/client/package*.json ./packages/client/
+COPY packages/shared/package*.json ./packages/shared/
+
+# Install all dependencies for the entire monorepo
+RUN --mount=type=cache,target=/root/.npm,sharing=locked \
+    npm ci --prefer-offline --no-audit
+
+# Stage 3: Development stage
+FROM base AS development
+WORKDIR /app/packages/client
+
+# Copy node_modules from monorepo root
+COPY --from=deps /app/node_modules /app/node_modules
+COPY --from=deps /app/package*.json /app/
+
+# Copy root tsconfig.json (needed for workspace tsconfig extends)
+COPY tsconfig.json /app/
+
+# Copy package.json for this workspace
+COPY packages/client/package*.json ./
+
+# Set NODE_PATH to enable module resolution from root
+ENV NODE_PATH=/app/node_modules
+
+# Expose Vite dev server port
+EXPOSE 5173
+
+# Start development server with hot reload
+# Using --host 0.0.0.0 to allow external connections
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

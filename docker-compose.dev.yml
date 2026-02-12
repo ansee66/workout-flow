@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: workout-flow-db-dev
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: workout_flow_dev
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: ./packages/server/Dockerfile.dev
+      target: development
+      cache_from:
+        - workout-flow-backend-dev:latest
+    image: workout-flow-backend-dev:latest
+    container_name: workout-flow-backend-dev
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/workout_flow_dev
+      JWT_SECRET: dev-secret-key-change-in-production
+      JWT_EXPIRES_IN: 7d
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      # Only mount source code and prisma, not node_modules
+      - ./packages/server/src:/app/packages/server/src:cached
+      - ./packages/server/prisma:/app/packages/server/prisma:cached
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:4000/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    command: sh -c "npx prisma migrate deploy && npm run dev"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: ./packages/client/Dockerfile.dev
+      target: development
+      cache_from:
+        - workout-flow-frontend-dev:latest
+    image: workout-flow-frontend-dev:latest
+    container_name: workout-flow-frontend-dev
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:4000
+    volumes:
+      # Only mount source code and config files, not node_modules
+      - ./packages/client/src:/app/packages/client/src:cached
+      - ./packages/client/public:/app/packages/client/public:cached
+      - ./packages/client/index.html:/app/packages/client/index.html:cached
+      - ./packages/client/vite.config.ts:/app/packages/client/vite.config.ts:cached
+      - ./packages/client/tsconfig.json:/app/packages/client/tsconfig.json:cached
+      - ./packages/client/tsconfig.node.json:/app/packages/client/tsconfig.node.json:cached
+      - ./packages/client/postcss.config.js:/app/packages/client/postcss.config.js:cached
+      - ./packages/client/tailwind.config.ts:/app/packages/client/tailwind.config.ts:cached
+    stdin_open: true
+    tty: true
+
+volumes:
+  postgres_dev_data:
+    driver: local
+
+networks:
+  default:
+    name: workout-flow-dev-network
