@@ -14,8 +14,10 @@ async function main() {
     update: {},
     create: {
       email: 'demo@example.com',
-      password: hashedPassword,
-      name: 'Demo User',
+      username: 'demo',
+      passwordHash: hashedPassword,
+      firstName: 'Demo',
+      lastName: 'User',
       settings: {
         create: {
           theme: 'system',
