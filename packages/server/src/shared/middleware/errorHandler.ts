@@ -17,13 +17,16 @@ export const errorHandler = (
   next: NextFunction
 ) => {
   const isDevelopment = process.env.NODE_ENV === 'development';
+  const isTest = process.env.NODE_ENV === 'test';
 
-  // Log error for debugging
-  console.error('❌ Error:', {
-    name: err.name,
-    message: err.message,
-    stack: isDevelopment ? err.stack : undefined,
-  });
+  // Log error for debugging (skip in test environment to reduce noise)
+  if (!isTest) {
+    console.error('❌ Error:', {
+      name: err.name,
+      message: err.message,
+      stack: isDevelopment ? err.stack : undefined,
+    });
+  }
 
   // Zod validation errors
   if (err instanceof ZodError) {

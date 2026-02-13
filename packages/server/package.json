@@ -9,28 +9,40 @@
     "prisma:migrate:dev": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
-    "prisma:seed": "tsx prisma/seed.ts"
+    "prisma:seed": "tsx prisma/seed.ts",
+    "test": "vitest run",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:e2e": "vitest run --config vitest.config.e2e.ts",
+    "test:watch": "vitest watch",
+    "test:watch:e2e": "vitest watch --config vitest.config.e2e.ts",
+    "test:coverage": "vitest run --coverage",
+    "test:ui": "vitest --ui"
   },
   "dependencies": {
-    "express": "^5.2.1",
     "@prisma/client": "^6.19.2",
     "bcrypt": "^6.0.0",
-    "jsonwebtoken": "^9.0.3",
-    "zod": "^4.3.6",
     "cors": "^2.8.6",
-    "helmet": "^8.1.0",
     "dotenv": "^16.4.7",
-    "multer": "^2.0.2"
+    "express": "^5.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.0.2",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@types/express": "^4.17.21",
-    "@types/node": "^22.10.5",
+    "@testcontainers/postgresql": "^11.11.0",
     "@types/bcrypt": "^5.0.2",
-    "@types/jsonwebtoken": "^9.0.10",
     "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.0.0",
-    "typescript": "^5.9.3",
+    "@types/node": "^22.10.5",
+    "@types/supertest": "^6.0.3",
+    "prisma": "^6.19.2",
+    "supertest": "^7.2.2",
+    "testcontainers": "^11.11.0",
     "tsx": "^4.21.0",
-    "prisma": "^6.19.2"
+    "typescript": "^5.9.3",
+    "vitest-mock-extended": "^3.1.0"
   }
 }
