@@ -3,6 +3,7 @@ import { AuthService } from '../auth.service';
 import { ConflictError, UnauthorizedError } from '@/shared/utils/errors';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import type { PrismaClient } from '@prisma/client';
 import {
   createRegisterDto,
   createLoginDto,
@@ -26,7 +27,6 @@ import {
 // Mock dependencies
 vi.mock('@/config/database', async () => {
   const { mockDeep } = await import('vitest-mock-extended');
-  const { PrismaClient } = await import('@prisma/client');
   return {
     prisma: mockDeep<PrismaClient>(),
   };
@@ -36,7 +36,7 @@ vi.mock('bcrypt');
 vi.mock('jsonwebtoken');
 
 // Import mocked prisma after mocking
-const { prisma } = await import('@/config/database');
+import { prisma } from '@/config/database';
 
 describe('AuthService', () => {
   let authService: AuthService;

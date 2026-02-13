@@ -4,7 +4,7 @@
  */
 
 // Security Constants
-import { BCRYPT_ROUNDS } from '@/shared/constants';
+import { BCRYPT_ROUNDS } from '../../shared/constants';
 export { BCRYPT_ROUNDS }; // Re-export для тестов
 
 // Timeout Constants (milliseconds)
