@@ -4,7 +4,10 @@
 export interface User {
   id: string;
   email: string;
-  name: string;
+  username: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  avatar: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -23,6 +26,12 @@ export interface UserSettings {
   theme: 'light' | 'dark' | 'system';
   language: string;
   notifications: boolean;
+  defaultPrepTime: number;
+  defaultRestTime: number;
+  soundEnabled: boolean;
+  vibrationEnabled: boolean;
+  voiceEnabled: boolean;
+  autoTransition: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -33,7 +42,9 @@ export interface UserSettings {
 export interface RegisterUserDto {
   email: string;
   password: string;
-  name: string;
+  username?: string;
+  firstName?: string;
+  lastName?: string;
 }
 
 /**

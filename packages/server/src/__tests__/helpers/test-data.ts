@@ -1,5 +1,7 @@
 import { User, Exercise, Workout } from '@prisma/client';
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import { env } from '@/config/env';
 import {
   TEST_PASSWORD,
   TEST_FIRST_NAME,
@@ -26,13 +28,13 @@ import {
  */
 
 /**
- * Create a test user in the database
+ * Create a test user in the database with JWT token
  * @param overrides - Custom field values
- * @returns User without passwordHash
+ * @returns User without passwordHash and accessToken
  */
 export const createTestUser = async (
   overrides: Partial<Omit<User, 'id' | 'createdAt' | 'updatedAt'>> = {}
-): Promise<Omit<User, 'passwordHash'>> => {
+): Promise<{ user: Omit<User, 'passwordHash'>; accessToken: string }> => {
   const prisma = (global as any).prisma;
 
   const defaultUser = {
@@ -67,7 +69,14 @@ export const createTestUser = async (
     },
   });
 
-  return user;
+  // Generate JWT token for E2E tests
+  const accessToken = jwt.sign(
+    { userId: user.id, email: user.email },
+    env.JWT_SECRET,
+    { expiresIn: env.JWT_EXPIRES_IN } as jwt.SignOptions
+  );
+
+  return { user, accessToken };
 };
 
 /**
@@ -123,10 +132,10 @@ export const createTestWorkout = async (
 
 /**
  * Create a complete test setup: user with exercises and workout
- * @returns Object with user, exercises, and workout
+ * @returns Object with user, accessToken, exercises, and workout
  */
 export const createCompleteTestSetup = async () => {
-  const user = await createTestUser();
+  const { user, accessToken } = await createTestUser();
   const exercise1 = await createTestExercise(user.id, {
     name: 'Push-ups',
     duration: 45,
@@ -139,5 +148,5 @@ export const createCompleteTestSetup = async () => {
     name: 'Full Body Workout',
   });
 
-  return { user, exercises: [exercise1, exercise2], workout };
+  return { user, accessToken, exercises: [exercise1, exercise2], workout };
 };
