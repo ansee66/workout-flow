@@ -19,20 +19,103 @@ model User {
   updatedAt DateTime @updatedAt
 
   settings       UserSettings?
+  workouts       Workout[]
+  exercises      Exercise[]
+  workoutHistory WorkoutHistory[]
 
   @@map("users")
 }
 
 model UserSettings {
-  id            String   @id @default(uuid())
-  userId        String   @unique
-  theme         String   @default("system") // light, dark, system
-  language      String   @default("en")
-  notifications Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id            String            @id @default(uuid())
+  userId        String            @unique
+  theme         String            @default("system") // light, dark, system
+  language      String            @default("en")
+  notifications Boolean           @default(true)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_settings")
+}
+
+model Exercise {
+  id              String          @id @default(uuid())
+  name            String
+  description     String?         @db.Text
+  imageUrl        String?
+  videoUrl        String?
+  durationType    String          @default("time") // "time" or "reps"
+  duration        Int?            // duration in seconds if durationType = "time"
+  repsCount       Int?            // number of reps if durationType = "reps"
+  restAfter       Int             @default(30) // rest seconds after exercise
+  prepTime        Int             @default(5) // prep seconds before exercise
+  category        String?         // cardio, strength, stretching, etc
+  difficulty      String?         // easy, medium, hard
+  tags            String[]        @default([])
+  userId          String?
+  user            User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isDefault       Boolean         @default(false) // true for system exercises
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  workoutExercises WorkoutExercise[]
+
+  @@map("exercises")
+}
+
+model Workout {
+  id                 String       @id @default(uuid())
+  name               String
+  description        String?      @db.Text
+  coverImageUrl      String?
+  rounds             Int          @default(1) // number of rounds/cycles
+  restBetweenRounds  Int          @default(60) // rest seconds between rounds
+  prepTime           Int          @default(10) // prep seconds before workout
+  totalDuration      Int          @default(0) // calculated total duration in seconds
+  isFavorite         Boolean      @default(false)
+  userId             String?
+  user               User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isDefault          Boolean      @default(false) // true for system workouts
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  workoutExercises   WorkoutExercise[]
+  workoutHistory     WorkoutHistory[]
+
+  @@map("workouts")
+}
+
+model WorkoutExercise {
+  id              String          @id @default(uuid())
+  workoutId       String
+  workout         Workout         @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exerciseId      String
+  exercise        Exercise        @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  order           Int             // order of exercise in workout
+  customDuration  Int?            // override duration for this workout
+  customRestAfter Int?            // override rest for this workout
+  customPrepTime  Int?            // override prep time for this workout
+  createdAt       DateTime        @default(now())
+
+  @@unique([workoutId, exerciseId, order])
+  @@map("workout_exercises")
+}
+
+model WorkoutHistory {
+  id                 String       @id @default(uuid())
+  workoutId          String
+  workout            Workout      @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  userId             String
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startTime          DateTime     // when started workout
+  endTime            DateTime?    // when finished, null if not finished
+  actualDuration     Int?         // actual duration in seconds
+  completedExercises Int          @default(0) // how many exercises completed
+  completedRounds    Int          @default(0) // how many rounds completed
+  isCompleted        Boolean      @default(false) // fully completed workout?
+  notes              String?      @db.Text // notes after workout
+  difficultyRating   Int?         // difficulty rating 1-5
+  createdAt          DateTime     @default(now())
+
+  @@map("workout_history")
 }
