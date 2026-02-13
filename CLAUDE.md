@@ -8,6 +8,7 @@ Workout Flow is a monorepo application for interval training with a timer. It's 
 - Frontend: React 19, Vite, React Router v7, Zustand, TanStack Query, Tailwind CSS, React Hook Form + Zod
 - Backend: Express, Prisma, PostgreSQL, JWT authentication, bcrypt
 - Infrastructure: Docker + Docker Compose
+- Tests: Vitest, Supertest, Testcontainers
 
 ## Development Commands
 
@@ -60,6 +61,16 @@ npm run lint                    # Run ESLint
 npm install <package> --workspace=client
 npm install <package> --workspace=server
 npm install <package> --workspace=shared
+```
+
+### Testing Commands
+
+```bash
+npm test --workspace=server                # Run all tests
+npm run test:unit --workspace=server       # Run unit/integration tests only
+npm run test:e2e --workspace=server        # Run E2E tests only (starts PostgreSQL container)
+npm run test:watch --workspace=server      # Watch mode for development
+npm run test:coverage --workspace=server   # Coverage report
 ```
 
 ## Architecture

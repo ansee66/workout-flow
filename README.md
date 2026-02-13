@@ -32,6 +32,14 @@
 - **Docker Compose** - оркестрация контейнеров
 - **Nginx** - веб-сервер для production frontend
 
+### Тесты
+
+- **Vitest** - фреймворк с TypeScript поддержкой
+- **Supertest** - тестирование HTTP API
+- **Testcontainers** - изолированная PostgreSQL БД для E2E тестов
+- **vitest-mock-extended** - продвинутый мокинг Prisma
+
+
 ## Структура проекта (Monorepo)
 
 ```
@@ -218,6 +226,25 @@ npm run preview          # Предварительный просмотр prod 
 npm run lint             # Проверка кода
 ```
 
+### Тестирование
+
+#### Root уровень
+
+```bash
+npm test                 # Запуск всех тестов во всех пакетах
+```
+
+#### Backend (packages/server)
+
+```bash
+npm test                 # Запуск всех тестов
+npm run test:unit        # Unit и integration тесты
+npm run test:e2e         # E2E тесты с Testcontainers
+npm run test:watch       # Watch режим для unit тестов
+npm run test:watch:e2e   # Watch режим для E2E тестов
+npm run test:coverage    # Coverage отчет
+```
+
 ## API Endpoints
 
 ### Health Check
@@ -399,6 +426,11 @@ src/
 │   └── api/          # API клиенты и запросы
 └── styles/           # Глобальные стили
 ```
+
+### Типы тестов
+1. **Unit тесты** (`*.test.ts`) - изолированная бизнес-логика с моками
+2. **Integration тесты** (`*.test.ts`) - контроллеры + роуты с Supertest
+3. **E2E тесты** (`*.e2e.test.ts`) - полный стек с реальной БД
 
 ## Переменные окружения
 
