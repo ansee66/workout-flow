@@ -2,6 +2,7 @@ import { beforeAll, afterAll, beforeEach } from 'vitest';
 import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { PrismaClient } from '@prisma/client';
 import { execSync } from 'child_process';
+import { TEST_TIMEOUT_CONTAINER_STARTUP, TEST_TIMEOUT_CLEANUP } from './src/__tests__/helpers/test-constants';
 
 /**
  * Setup file for E2E tests with Testcontainers
@@ -25,12 +26,11 @@ beforeAll(async () => {
   const databaseUrl = postgresContainer.getConnectionUri();
   console.log('✅ PostgreSQL container started');
 
-  // Set environment variables
-  process.env.DATABASE_URL = databaseUrl;
-  process.env.NODE_ENV = 'test';
-  process.env.JWT_SECRET = 'test-jwt-secret-key-for-testing-only';
-  process.env.JWT_EXPIRES_IN = '7d';
-  process.env.PORT = '4001';
+  // Set environment variables from centralized config
+  const { setupTestEnv } = await import('./src/__tests__/helpers/test-env');
+  setupTestEnv({
+    DATABASE_URL: databaseUrl, // Override with container URL
+  });
 
   // Run Prisma migrations
   console.log('🔧 Running migrations...');
@@ -51,7 +51,7 @@ beforeAll(async () => {
 
   // Make prisma available globally for tests
   (global as any).prisma = prisma;
-}, 120000); // 2 minutes timeout for container startup
+}, TEST_TIMEOUT_CONTAINER_STARTUP);
 
 // Clean database before each test to ensure test isolation
 beforeEach(async () => {
@@ -72,4 +72,4 @@ afterAll(async () => {
   await prisma.$disconnect();
   await postgresContainer.stop();
   console.log('✅ Cleanup completed');
-}, 30000);
+}, TEST_TIMEOUT_CLEANUP);

@@ -4,6 +4,7 @@ import { User } from '@prisma/client';
 import { prisma } from '../../config/database';
 import { env } from '../../config/env';
 import { ConflictError, UnauthorizedError } from '../../shared/utils/errors';
+import { BCRYPT_ROUNDS } from '../../shared/constants';
 import { RegisterDto, LoginDto, AuthResponse, JwtPayload } from './auth.types';
 
 export class AuthService {
@@ -32,7 +33,7 @@ export class AuthService {
     }
 
     // Hash password
-    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
 
     // Create user with settings
     const user = await prisma.user.create({

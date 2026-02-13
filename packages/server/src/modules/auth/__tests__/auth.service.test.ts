@@ -10,7 +10,13 @@ import {
   createMockUserWithoutPassword,
   createJwtPayload,
 } from './auth.fixtures';
-import { TEST_USER_ID, TEST_EMAIL, TEST_HASHED_PASSWORD, TEST_JWT_TOKEN } from '@/__tests__/helpers/test-constants';
+import {
+  TEST_USER_ID,
+  TEST_EMAIL,
+  TEST_HASHED_PASSWORD,
+  TEST_JWT_TOKEN,
+  BCRYPT_ROUNDS,
+} from '@/__tests__/helpers/test-constants';
 
 /**
  * Unit tests for AuthService
@@ -70,7 +76,7 @@ describe('AuthService', () => {
           where: { email: registerDto.email },
         });
         expect(bcrypt.hash).toHaveBeenCalledTimes(1);
-        expect(bcrypt.hash).toHaveBeenCalledWith(registerDto.password, 10);
+        expect(bcrypt.hash).toHaveBeenCalledWith(registerDto.password, BCRYPT_ROUNDS);
         expect(prisma.user.create).toHaveBeenCalledTimes(1);
         expect(jwt.sign).toHaveBeenCalledTimes(1);
       });

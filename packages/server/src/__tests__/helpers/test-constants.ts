@@ -3,6 +3,16 @@
  * Common values used across unit, integration, and E2E tests
  */
 
+// Security Constants
+import { BCRYPT_ROUNDS } from '@/shared/constants';
+export { BCRYPT_ROUNDS }; // Re-export для тестов
+
+// Timeout Constants (milliseconds)
+export const TEST_TIMEOUT_DEFAULT = 10000;            // 10 seconds
+export const TEST_TIMEOUT_E2E = 60000;                // 60 seconds for E2E tests
+export const TEST_TIMEOUT_CONTAINER_STARTUP = 120000; // 2 minutes for container startup
+export const TEST_TIMEOUT_CLEANUP = 30000;            // 30 seconds for cleanup
+
 // User Test Data
 export const TEST_USER_ID = 'user-123';
 export const TEST_EMAIL = 'test@example.com';

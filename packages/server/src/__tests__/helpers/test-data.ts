@@ -17,6 +17,7 @@ import {
   TEST_WORKOUT_ROUNDS,
   TEST_WORKOUT_REST_BETWEEN_ROUNDS,
   TEST_WORKOUT_PREP_TIME,
+  BCRYPT_ROUNDS,
 } from './test-constants';
 
 /**
@@ -37,7 +38,7 @@ export const createTestUser = async (
   const defaultUser = {
     email: `test-${Date.now()}@example.com`,
     username: `testuser-${Date.now()}`,
-    passwordHash: await bcrypt.hash(TEST_PASSWORD, 10),
+    passwordHash: await bcrypt.hash(TEST_PASSWORD, BCRYPT_ROUNDS),
     firstName: TEST_FIRST_NAME,
     lastName: TEST_LAST_NAME,
   };

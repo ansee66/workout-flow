@@ -1,4 +1,5 @@
 import { beforeAll } from 'vitest';
+import { setupTestEnv, TEST_ENV } from './src/__tests__/helpers/test-env';
 
 /**
  * Setup file for unit and integration tests
@@ -6,10 +7,8 @@ import { beforeAll } from 'vitest';
  */
 
 beforeAll(() => {
-  // Set test environment variables
-  process.env.NODE_ENV = 'test';
-  process.env.JWT_SECRET = 'test-jwt-secret-key-for-testing-only';
-  process.env.JWT_EXPIRES_IN = '7d';
-  process.env.DATABASE_URL = 'postgresql://mock:mock@localhost:5432/mock';
-  process.env.PORT = '4001';
+  // Set test environment variables from centralized config
+  setupTestEnv({
+    DATABASE_URL: TEST_ENV.DATABASE_URL_MOCK,
+  });
 });
