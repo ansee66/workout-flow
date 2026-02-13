@@ -52,4 +52,6 @@ postgres_dev_data/
 temp/
 tmp/
 
+# Claude
 .prompts
+.claude/settings.local.json
